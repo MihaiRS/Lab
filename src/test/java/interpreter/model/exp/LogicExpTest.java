@@ -1,5 +1,6 @@
 package interpreter.model.exp;
 
+import interpreter.model.adt.MyHeap;
 import interpreter.exceptions.ExpressionException;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.adt.MyDictionary;
@@ -25,14 +26,14 @@ class LogicExpTest {
     void evaluatesAnd() throws Exception {
         IExp expression = new LogicExp(LogicOp.AND, bool(true), bool(false));
 
-        assertFalse(((BoolValue) expression.eval(emptySymTable())).getVal());
+        assertFalse(((BoolValue) expression.eval(emptySymTable(), new MyHeap())).getVal());
     }
 
     @Test
     void evaluatesOr() throws Exception {
         IExp expression = new LogicExp(LogicOp.OR, bool(false), bool(true));
 
-        assertTrue(((BoolValue) expression.eval(emptySymTable())).getVal());
+        assertTrue(((BoolValue) expression.eval(emptySymTable(), new MyHeap())).getVal());
     }
 
     @Test
@@ -45,7 +46,7 @@ class LogicExpTest {
 
         assertThrows(
                 ExpressionException.class,
-                () -> expression.eval(emptySymTable())
+                () -> expression.eval(emptySymTable(), new MyHeap())
         );
     }
 
@@ -59,7 +60,7 @@ class LogicExpTest {
 
         assertThrows(
                 ExpressionException.class,
-                () -> expression.eval(emptySymTable())
+                () -> expression.eval(emptySymTable(), new MyHeap())
         );
     }
 }

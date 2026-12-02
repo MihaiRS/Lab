@@ -7,7 +7,12 @@ import interpreter.model.stmt.IStmt;
 import interpreter.model.stmt.NopStmt;
 import interpreter.model.stmt.VarDeclStmt;
 import interpreter.model.type.IntType;
+import interpreter.model.type.RefType;
+import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
+import interpreter.model.value.RefValue;
+import java.util.List;
+import java.util.Map;
 import interpreter.repository.Repository;
 import interpreter.view.Examples;
 import org.junit.jupiter.api.Test;
@@ -89,7 +94,8 @@ class ControllerTest {
         int b = log.indexOf("SymTable:");
         int c = log.indexOf("Out:");
         int d = log.indexOf("FileTable:");
-        assertTrue(0 <= a && a < b && b < c && c < d);
+        int e = log.indexOf("Heap:");
+        assertTrue(0 <= a && a < b && b < c && c < d && d < e);
     }
 
     @Test
@@ -98,7 +104,7 @@ class ControllerTest {
 
         long states = Files.readAllLines(dir.resolve("log.txt")).stream()
                 .filter("ExeStack:"::equals).count();
-        assertEquals(6L, states);
+        assertEquals(11L, states); // initial state + 2 per step (before and after the collection)
     }
 
     @Test
@@ -120,5 +126,65 @@ class ControllerTest {
                 new Repository(state, dir.resolve("log.txt").toString()), false);
 
         assertThrows(StatementException.class, () -> controller.oneStep(state));
+    }
+
+    @Test
+    void example6LeavesTheExpectedHeapSymTableAndOut() throws Exception {
+        PrgState state = run(Examples.EX6);
+
+        assertEquals(Map.of(1, new IntValue(20), 2, new RefValue(1, new IntType())),
+                state.getHeap().getContent());
+        assertEquals(new RefValue(1, new IntType()), state.getSymTable().lookup("v"));
+        assertEquals(new RefValue(2, new RefType(new IntType())), state.getSymTable().lookup("a"));
+        assertEquals(List.of(new RefValue(1, new IntType()), new RefValue(2, new RefType(new IntType()))),
+                state.getOut().toList());
+    }
+
+    @Test
+    void example7Prints20And25() throws Exception {
+        assertEquals(List.of(new IntValue(20), new IntValue(25)), run(Examples.EX7).getOut().toList());
+    }
+
+    @Test
+    void example8WritesTheHeapAndPrints20And35() throws Exception {
+        PrgState state = run(Examples.EX8);
+
+        assertEquals(List.of(new IntValue(20), new IntValue(35)), state.getOut().toList());
+        assertEquals(Map.of(1, new IntValue(30)), state.getHeap().getContent());
+    }
+
+    @Test
+    void example9Prints20BecauseTheCollectorIsSafe() throws Exception {
+        PrgState state = run(Examples.EX9);
+
+        assertEquals(List.of(new IntValue(20)), state.getOut().toList());
+    }
+
+    @Test
+    void example9RemovesNothingReachableAndKeepsAllThreeLocations() throws Exception {
+        PrgState state = run(Examples.EX9);
+
+        assertEquals(java.util.Set.of(1, 2, 3), state.getHeap().getContent().keySet());
+    }
+
+    @Test
+    void example10CountsDownFromFourToZero() throws Exception {
+        assertEquals(
+                List.of(new IntValue(4), new IntValue(3), new IntValue(2), new IntValue(1), new IntValue(0)),
+                run(Examples.EX10).getOut().toList());
+    }
+
+    @Test
+    void garbageIsRemovedAfterEveryStep() throws Exception {
+        // Ref int v; new(v, 20); new(v, 30): location 1 is garbage after the second new
+        IStmt program = new interpreter.model.stmt.CompStmt(
+                new VarDeclStmt("v", new RefType(new IntType())),
+                new interpreter.model.stmt.CompStmt(
+                        new interpreter.model.stmt.NewStmt("v", new interpreter.model.exp.ValueExp(new IntValue(20))),
+                        new interpreter.model.stmt.NewStmt("v", new interpreter.model.exp.ValueExp(new IntValue(30)))));
+
+        PrgState state = run(program);
+
+        assertEquals(Map.of(2, new IntValue(30)), state.getHeap().getContent());
     }
 }

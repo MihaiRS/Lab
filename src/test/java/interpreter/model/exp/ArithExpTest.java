@@ -1,5 +1,6 @@
 package interpreter.model.exp;
 
+import interpreter.model.adt.MyHeap;
 import interpreter.exceptions.ExpressionException;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.adt.MyDictionary;
@@ -23,28 +24,28 @@ class ArithExpTest {
     void addsIntegers() throws Exception {
         IExp expression = new ArithExp(ArithOp.ADD, number(8), number(3));
 
-        assertEquals(11, ((IntValue) expression.eval(emptySymTable())).getVal());
+        assertEquals(11, ((IntValue) expression.eval(emptySymTable(), new MyHeap())).getVal());
     }
 
     @Test
     void subtractsIntegers() throws Exception {
         IExp expression = new ArithExp(ArithOp.SUB, number(8), number(3));
 
-        assertEquals(5, ((IntValue) expression.eval(emptySymTable())).getVal());
+        assertEquals(5, ((IntValue) expression.eval(emptySymTable(), new MyHeap())).getVal());
     }
 
     @Test
     void multipliesIntegers() throws Exception {
         IExp expression = new ArithExp(ArithOp.MUL, number(8), number(3));
 
-        assertEquals(24, ((IntValue) expression.eval(emptySymTable())).getVal());
+        assertEquals(24, ((IntValue) expression.eval(emptySymTable(), new MyHeap())).getVal());
     }
 
     @Test
     void dividesIntegers() throws Exception {
         IExp expression = new ArithExp(ArithOp.DIV, number(8), number(2));
 
-        assertEquals(4, ((IntValue) expression.eval(emptySymTable())).getVal());
+        assertEquals(4, ((IntValue) expression.eval(emptySymTable(), new MyHeap())).getVal());
     }
 
     @Test
@@ -53,7 +54,7 @@ class ArithExpTest {
 
         assertThrows(
                 ExpressionException.class,
-                () -> expression.eval(emptySymTable())
+                () -> expression.eval(emptySymTable(), new MyHeap())
         );
     }
 
@@ -67,7 +68,7 @@ class ArithExpTest {
 
         assertThrows(
                 ExpressionException.class,
-                () -> expression.eval(emptySymTable())
+                () -> expression.eval(emptySymTable(), new MyHeap())
         );
     }
 
@@ -81,7 +82,7 @@ class ArithExpTest {
 
         assertThrows(
                 ExpressionException.class,
-                () -> expression.eval(emptySymTable())
+                () -> expression.eval(emptySymTable(), new MyHeap())
         );
     }
 }

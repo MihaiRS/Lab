@@ -29,4 +29,15 @@ class ExamplesTest {
     void relationalExampleShowsTheComparisonInInfixForm() {
         assertTrue(Examples.EX5.toString().contains("(a < b)"));
     }
+
+    @Test
+    void providesTheHeapAndWhileExamples() {
+        assertNotNull(Examples.EX6);
+        assertNotNull(Examples.EX7);
+        assertNotNull(Examples.EX8);
+        assertNotNull(Examples.EX9);
+        assertTrue(Examples.EX10.toString().contains("while"));
+        assertTrue(Examples.EX8.toString().contains("wH(v, 30)"));
+        assertTrue(Examples.EX7.toString().contains("rH(rH(a))"));
+    }
 }

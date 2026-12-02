@@ -1,5 +1,6 @@
 package interpreter.model.exp;
 
+import interpreter.model.adt.MyHeap;
 import interpreter.exceptions.ExpressionException;
 import interpreter.model.adt.MyDictionary;
 import interpreter.model.value.IntValue;
@@ -17,7 +18,7 @@ class VarExpTest {
 
         VarExp expression = new VarExp("x");
 
-        assertEquals(7, ((IntValue) expression.eval(symTable)).getVal());
+        assertEquals(7, ((IntValue) expression.eval(symTable, new MyHeap())).getVal());
     }
 
     @Test
@@ -26,7 +27,7 @@ class VarExpTest {
 
         assertThrows(
                 ExpressionException.class,
-                () -> expression.eval(new MyDictionary<>())
+                () -> expression.eval(new MyDictionary<>(), new MyHeap())
         );
     }
 }
