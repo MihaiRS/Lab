@@ -29,9 +29,17 @@ public class Controller {
         display(state);
         while (!state.getExeStack().isEmpty()) {
             oneStep(state);
+            repository.logPrgStateExec();     
+            collectGarbage(state);
             repository.logPrgStateExec();
             display(state);
         }
+    }
+
+    private void collectGarbage(PrgState state) {
+        state.getHeap().setContent(GarbageCollector.safeGarbageCollector(
+                GarbageCollector.getAddrFromSymTable(state.getSymTable().toMap().values()),
+                state.getHeap().getContent()));
     }
 
     private void display(PrgState state) {

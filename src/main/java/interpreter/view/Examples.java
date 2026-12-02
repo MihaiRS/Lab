@@ -1,6 +1,12 @@
 package interpreter.view;
 
 import interpreter.model.exp.ArithExp;
+import interpreter.model.exp.IExp;
+import interpreter.model.exp.ReadHeapExp;
+import interpreter.model.stmt.NewStmt;
+import interpreter.model.stmt.WhileStmt;
+import interpreter.model.stmt.WriteHeapStmt;
+import interpreter.model.type.RefType;
 import interpreter.model.exp.ArithOp;
 import interpreter.model.exp.RelOp;
 import interpreter.model.exp.RelationalExp;
@@ -89,4 +95,64 @@ public class Examples {
                                             new RelationalExp(RelOp.LT, new VarExp("a"), new VarExp("b")),
                                             new PrintStmt(new VarExp("a")),
                                             new PrintStmt(new VarExp("b")))))));
+
+    // ---- A4 helpers: a block is a right-nested chain of CompStmt, (s1; (s2; s3))
+    private static IStmt block(IStmt... statements) {
+        IStmt result = statements[statements.length - 1];
+        for (int i = statements.length - 2; i >= 0; i--) {
+            result = new CompStmt(statements[i], result);
+        }
+        return result;
+    }
+
+    private static IExp num(int n) {
+        return new ValueExp(new IntValue(n));
+    }
+
+    // Ref int v; new(v, 20); Ref Ref int a; new(a, v); print(v); print(a)
+    public static final IStmt EX6 = block(
+            new VarDeclStmt("v", new RefType(new IntType())),
+            new NewStmt("v", num(20)),
+            new VarDeclStmt("a", new RefType(new RefType(new IntType()))),
+            new NewStmt("a", new VarExp("v")),
+            new PrintStmt(new VarExp("v")),
+            new PrintStmt(new VarExp("a")));
+
+    // Ref int v; new(v, 20); Ref Ref int a; new(a, v); print(rH(v)); print(rH(rH(a)) + 5)
+    public static final IStmt EX7 = block(
+            new VarDeclStmt("v", new RefType(new IntType())),
+            new NewStmt("v", num(20)),
+            new VarDeclStmt("a", new RefType(new RefType(new IntType()))),
+            new NewStmt("a", new VarExp("v")),
+            new PrintStmt(new ReadHeapExp(new VarExp("v"))),
+            new PrintStmt(new ArithExp(ArithOp.ADD,
+                    new ReadHeapExp(new ReadHeapExp(new VarExp("a"))), num(5))));
+
+    // Ref int v; new(v, 20); print(rH(v)); wH(v, 30); print(rH(v) + 5)
+    public static final IStmt EX8 = block(
+            new VarDeclStmt("v", new RefType(new IntType())),
+            new NewStmt("v", num(20)),
+            new PrintStmt(new ReadHeapExp(new VarExp("v"))),
+            new WriteHeapStmt("v", num(30)),
+            new PrintStmt(new ArithExp(ArithOp.ADD, new ReadHeapExp(new VarExp("v")), num(5))));
+
+    // Ref int v; new(v, 20); Ref Ref int a; new(a, v); new(v, 30); print(rH(rH(a)))
+    // (needs the safe garbage collector: location 1 is only reachable through location 2)
+    public static final IStmt EX9 = block(
+            new VarDeclStmt("v", new RefType(new IntType())),
+            new NewStmt("v", num(20)),
+            new VarDeclStmt("a", new RefType(new RefType(new IntType()))),
+            new NewStmt("a", new VarExp("v")),
+            new NewStmt("v", num(30)),
+            new PrintStmt(new ReadHeapExp(new ReadHeapExp(new VarExp("a")))));
+
+    // int v; v = 4; (while (v > 0) (print(v); v = v - 1)); print(v)
+    public static final IStmt EX10 = block(
+            new VarDeclStmt("v", new IntType()),
+            new AssignStmt("v", num(4)),
+            new WhileStmt(
+                    new RelationalExp(RelOp.GT, new VarExp("v"), num(0)),
+                    new CompStmt(new PrintStmt(new VarExp("v")),
+                            new AssignStmt("v", new ArithExp(ArithOp.SUB, new VarExp("v"), num(1))))),
+            new PrintStmt(new VarExp("v")));
 }
