@@ -3,6 +3,7 @@ package interpreter.model.exp;
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.MyException;
 import interpreter.model.adt.IDictionary;
+import interpreter.model.adt.IHeap;
 import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
 
@@ -18,9 +19,9 @@ public class ArithExp implements IExp {
     }
 
     @Override
-    public IValue eval(IDictionary<String, IValue> symTable) throws MyException {
-        IValue leftValue = left.eval(symTable);
-        IValue rightValue = right.eval(symTable);
+    public IValue eval(IDictionary<String, IValue> symTable, IHeap heap) throws MyException {
+        IValue leftValue = left.eval(symTable, heap);
+        IValue rightValue = right.eval(symTable, heap);
 
         if (!(leftValue instanceof IntValue first)) {
             throw new ExpressionException("first operand is not an integer");

@@ -21,7 +21,7 @@ public class AssignStmt implements IStmt {
             throw new StatementException("Variable " + name + " is not declared");
         }
 
-        IValue value = expression.eval(state.getSymTable());
+        IValue value = expression.eval(state.getSymTable(), state.getHeap());
         IValue oldValue = state.getSymTable().lookup(name);
 
         if (!oldValue.getType().equals(value.getType())) {

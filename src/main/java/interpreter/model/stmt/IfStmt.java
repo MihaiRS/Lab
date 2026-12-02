@@ -20,7 +20,7 @@ public class IfStmt implements IStmt {
 
     @Override
     public PrgState execute(PrgState state) throws MyException {
-        IValue value = condition.eval(state.getSymTable());
+        IValue value = condition.eval(state.getSymTable(), state.getHeap());
 
         if (!(value instanceof BoolValue)) {
             throw new StatementException("The condition of if must be boolean");

@@ -30,7 +30,7 @@ public class ReadFileStmt implements IStmt { // rule S9
             throw new StatementException("readFile: variable " + varName + " is not an int");
         }
 
-        IValue value = expression.eval(state.getSymTable());
+        IValue value = expression.eval(state.getSymTable(), state.getHeap());
         if (!(value instanceof StringValue fileName)) {
             throw new StatementException("readFile: " + expression + " is not a string");
         }

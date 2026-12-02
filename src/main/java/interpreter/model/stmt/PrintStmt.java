@@ -13,7 +13,7 @@ public class PrintStmt implements IStmt {
 
     @Override
     public PrgState execute(PrgState state) throws MyException {
-        state.getOut().add(expression.eval(state.getSymTable()));
+        state.getOut().add(expression.eval(state.getSymTable(), state.getHeap()));
         return state;
     }
 
