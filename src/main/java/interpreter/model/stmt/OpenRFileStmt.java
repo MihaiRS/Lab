@@ -12,7 +12,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 
-public class OpenRFileStmt implements IStmt { // rule S8
+public class OpenRFileStmt implements IStmt {
     private final IExp expression;
 
     public OpenRFileStmt(IExp expression) {
@@ -32,7 +32,6 @@ public class OpenRFileStmt implements IStmt { // rule S8
         }
 
         try {
-            // no try-with-resources: the file must stay open until closeRFile
             BufferedReader reader = new BufferedReader(new FileReader(fileName.getVal()));
             fileTable.put(fileName, reader);
         } catch (IOException e) {

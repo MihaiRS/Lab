@@ -27,13 +27,11 @@ public class Repository implements IRepository {
 
     @Override
     public void logPrgStateExec() throws MyException {
-        // try-with-resources: open, write and close at every call (true = append mode)
         try (PrintWriter logFile = new PrintWriter(
                 new BufferedWriter(new FileWriter(logFilePath, true)))) {
             logFile.println(getCrtPrg().toLogString());
         } catch (IOException e) {
-            throw new RepositoryException("cannot write the log file " + logFilePath
-                    + ": " + e.getMessage());
+            throw new RepositoryException("cannot write the log file " + logFilePath + ": " + e.getMessage());
         }
     }
 }
