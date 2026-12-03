@@ -17,10 +17,7 @@ public final class GarbageCollector {
 
     /** The addresses that occur in the RefValues of the SymTable. */
     public static Set<Integer> getAddrFromSymTable(Collection<IValue> symTableValues) {
-        return symTableValues.stream()
-                .filter(v -> v instanceof RefValue)
-                .map(v -> ((RefValue) v).getAddress())
-                .collect(Collectors.toSet());
+        return symTableValues.stream().filter(v -> v instanceof RefValue).map(v -> ((RefValue) v).getAddress()).collect(Collectors.toSet());
     }
 
     /**
@@ -33,8 +30,7 @@ public final class GarbageCollector {
         while (!toVisit.isEmpty()) {
             int address = toVisit.pop();
             IValue content = heap.get(address);
-            if (content instanceof RefValue reference
-                    && reachable.add(reference.getAddress())) { // add() is false if already seen
+            if (content instanceof RefValue reference && reachable.add(reference.getAddress())) {
                 toVisit.push(reference.getAddress());
             }
         }
@@ -45,16 +41,12 @@ public final class GarbageCollector {
     public static Map<Integer, IValue> safeGarbageCollector(Set<Integer> symTableAddr,
                                                             Map<Integer, IValue> heap) {
         Set<Integer> reachable = reachableAddresses(symTableAddr, heap);
-        return heap.entrySet().stream()
-                .filter(e -> reachable.contains(e.getKey()))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        return heap.entrySet().stream().filter(e -> reachable.contains(e.getKey())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     /** UNSAFE: keeps only the heap entries referred to directly from the SymTable. */
     public static Map<Integer, IValue> unsafeGarbageCollector(Set<Integer> symTableAddr,
                                                               Map<Integer, IValue> heap) {
-        return heap.entrySet().stream()
-                .filter(e -> symTableAddr.contains(e.getKey()))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        return heap.entrySet().stream().filter(e -> symTableAddr.contains(e.getKey())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 }

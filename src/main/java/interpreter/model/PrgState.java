@@ -38,7 +38,6 @@ public class PrgState {
         this.exeStack.push(originalProgram);
     }
 
-    // A state with empty structures: only this method changes when a new structure is added.
     public static PrgState of(IStmt program) {
         return new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(),
                 new MyDictionary<>(), new MyHeap(), program);
@@ -77,7 +76,6 @@ public class PrgState {
         sb.append("FileTable:\n");
         fileTable.toMap().keySet().forEach(file -> sb.append(file.getVal()).append('\n'));
         sb.append("Heap:\n");
-        // sorted addresses: two logs of the same program are identical
         new TreeMap<>(heap.getContent()).forEach((address, value) ->
                 sb.append(address).append(" --> ").append(value).append('\n'));
         return sb.toString();
