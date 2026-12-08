@@ -14,6 +14,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class GarbageCollectorTest {
+    // the state of Ex9 after new(v, 30): v -> (3, int), a -> (2, Ref(int))
     private final List<IValue> symTable = List.of(
             new RefValue(3, new IntType()), new RefValue(2, new RefType(new IntType())));
     private final Map<Integer, IValue> heap = Map.of(
@@ -26,7 +27,7 @@ class GarbageCollectorTest {
 
         Map<Integer, IValue> kept = GarbageCollector.safeGarbageCollector(roots, heap);
 
-        assertEquals(Set.of(1, 2, 3), kept.keySet());
+        assertEquals(Set.of(1, 2, 3), kept.keySet()); // 4 is garbage, 1 is not
     }
 
     @Test
@@ -35,7 +36,7 @@ class GarbageCollectorTest {
 
         Map<Integer, IValue> kept = GarbageCollector.unsafeGarbageCollector(roots, heap);
 
-        assertEquals(Set.of(2, 3), kept.keySet());
+        assertEquals(Set.of(2, 3), kept.keySet()); // this is the bug of Ex9
     }
 
     @Test

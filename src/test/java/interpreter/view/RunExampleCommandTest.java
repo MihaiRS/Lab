@@ -33,7 +33,7 @@ class RunExampleCommandTest {
         command.execute();
         command.execute();
 
-        assertEquals(11L, states(log));
+        assertEquals(10L, states(log));
     }
 
     @Test

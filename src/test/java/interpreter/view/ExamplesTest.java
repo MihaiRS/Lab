@@ -40,4 +40,10 @@ class ExamplesTest {
         assertTrue(Examples.EX8.toString().contains("wH(v, 30)"));
         assertTrue(Examples.EX7.toString().contains("rH(rH(a))"));
     }
+
+    @Test
+    void providesTheForkExample() {
+        assertNotNull(Examples.EX11);
+        assertTrue(Examples.EX11.toString().contains("fork("));
+    }
 }

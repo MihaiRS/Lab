@@ -1,6 +1,7 @@
 package interpreter.view;
 
 import interpreter.model.exp.ArithExp;
+import interpreter.model.stmt.ForkStmt;
 import interpreter.model.exp.IExp;
 import interpreter.model.exp.ReadHeapExp;
 import interpreter.model.stmt.NewStmt;
@@ -155,4 +156,19 @@ public class Examples {
                     new CompStmt(new PrintStmt(new VarExp("v")),
                             new AssignStmt("v", new ArithExp(ArithOp.SUB, new VarExp("v"), num(1))))),
             new PrintStmt(new VarExp("v")));
+
+    // int v; Ref int a; v = 10; new(a, 22);
+    // fork(wH(a, 30); v = 32; print(v); print(rH(a))); print(v); print(rH(a))
+    public static final IStmt EX11 = block(
+            new VarDeclStmt("v", new IntType()),
+            new VarDeclStmt("a", new RefType(new IntType())),
+            new AssignStmt("v", num(10)),
+            new NewStmt("a", num(22)),
+            new ForkStmt(block(
+                    new WriteHeapStmt("a", num(30)),
+                    new AssignStmt("v", num(32)),
+                    new PrintStmt(new VarExp("v")),
+                    new PrintStmt(new ReadHeapExp(new VarExp("a"))))),
+            new PrintStmt(new VarExp("v")),
+            new PrintStmt(new ReadHeapExp(new VarExp("a"))));
 }
