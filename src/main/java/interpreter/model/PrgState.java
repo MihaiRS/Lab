@@ -1,5 +1,7 @@
 package interpreter.model;
 
+import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.adt.IHeap;
 import interpreter.model.adt.IList;
@@ -13,7 +15,9 @@ import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
 
 import java.io.BufferedReader;
+import java.util.Optional;
 import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class PrgState {
     private final IStack<IStmt> exeStack;
@@ -22,6 +26,11 @@ public class PrgState {
     private final IDictionary<StringValue, BufferedReader> fileTable;
     private final IHeap heap;
     private final IStmt originalProgram;
+    private final int id;
+
+    // Two program states may be created at the same time, by two Java threads:
+    // a plain nextId++ could give both the same id, so the counter is atomic.
+    private static final AtomicInteger nextId = new AtomicInteger(1);
 
     public PrgState(IStack<IStmt> exeStack,
                     IDictionary<String, IValue> symTable,
@@ -35,6 +44,7 @@ public class PrgState {
         this.fileTable = fileTable;
         this.heap = heap;
         this.originalProgram = originalProgram;
+        this.id = nextId.getAndIncrement();
         this.exeStack.push(originalProgram);
     }
 
@@ -42,6 +52,8 @@ public class PrgState {
         return new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(),
                 new MyDictionary<>(), new MyHeap(), program);
     }
+
+    public int getId() { return id; }
 
     public IStack<IStmt> getExeStack() { return exeStack; }
 
@@ -55,9 +67,24 @@ public class PrgState {
 
     public IStmt getOriginalProgram() { return originalProgram; }
 
+    public boolean isNotCompleted() {
+        return !exeStack.isEmpty();
+    }
+
+    // One step of this thread: pop the top statement and execute it.
+    // The result is the new thread created by the statement, if any.
+    public Optional<PrgState> oneStep() throws MyException {
+        if (exeStack.isEmpty()) {
+            throw new StatementException("program state stack is empty");
+        }
+        IStmt currentStatement = exeStack.pop();
+        return currentStatement.execute(this);
+    }
+
     @Override
     public String toString() {
-        return "ExeStack: " + exeStack + "\n"
+        return "Id: " + id + "\n"
+                + "ExeStack: " + exeStack + "\n"
                 + "SymTable: " + symTable + "\n"
                 + "Out: " + out + "\n"
                 + "FileTable: " + fileTable.toMap().keySet() + "\n"
@@ -66,6 +93,7 @@ public class PrgState {
 
     public String toLogString() {
         StringBuilder sb = new StringBuilder();
+        sb.append("Id: ").append(id).append('\n');
         sb.append("ExeStack:\n");
         exeStack.toList().forEach(stmt -> sb.append(stmt).append('\n'));
         sb.append("SymTable:\n");
@@ -76,6 +104,7 @@ public class PrgState {
         sb.append("FileTable:\n");
         fileTable.toMap().keySet().forEach(file -> sb.append(file.getVal()).append('\n'));
         sb.append("Heap:\n");
+        // sorted addresses: two logs of the same program are identical
         new TreeMap<>(heap.getContent()).forEach((address, value) ->
                 sb.append(address).append(" --> ").append(value).append('\n'));
         return sb.toString();
