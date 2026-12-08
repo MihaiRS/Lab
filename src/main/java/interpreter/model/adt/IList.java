@@ -11,5 +11,5 @@ public interface IList<T> {
 
     int size();
 
-    List<T> toList(); // in insertion order
+    List<T> toList();
 }

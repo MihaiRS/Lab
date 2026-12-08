@@ -11,5 +11,5 @@ public interface IStack<T> {
 
     boolean isEmpty();
 
-    List<T> toList(); // top of the stack first
+    List<T> toList();
 }

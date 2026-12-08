@@ -30,9 +30,7 @@ public class MyStack<T> implements IStack<T> {
 
     @Override
     public List<T> toList() {
-        return new ArrayList<>(stack); // ArrayDeque iterates from the top
-    }
-
+        return new ArrayList<>(stack); }
     @Override
     public String toString() {
         return stack.toString();
