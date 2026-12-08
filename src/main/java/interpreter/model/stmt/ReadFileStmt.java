@@ -3,6 +3,7 @@ package interpreter.model.stmt;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
+import java.util.Optional;
 import interpreter.model.exp.IExp;
 import interpreter.model.type.IntType;
 import interpreter.model.value.IValue;
@@ -22,7 +23,7 @@ public class ReadFileStmt implements IStmt { // rule S9
     }
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         if (!state.getSymTable().isDefined(varName)) {
             throw new StatementException("readFile: variable " + varName + " is not declared");
         }
@@ -50,7 +51,7 @@ public class ReadFileStmt implements IStmt { // rule S9
             throw new StatementException("readFile: a line of " + fileName
                     + " is not an integer");
         }
-        return state;
+        return Optional.empty();
     }
 
     @Override

@@ -34,7 +34,8 @@ class WhileStmtTest {
         return state;
     }
 
-    private PrgState runLoopFor(int n) throws MyException {
+    // int v; int c; v = n; c = 0; while (v > 0) (v = v - 1; c = c + 1); print(c)
+    private PrgState runLoopFor(int n) throws Exception {
         IStmt body = new CompStmt(
                 new AssignStmt("v", new ArithExp(ArithOp.SUB, new VarExp("v"), new ValueExp(new IntValue(1)))),
                 new AssignStmt("c", new ArithExp(ArithOp.ADD, new VarExp("c"), new ValueExp(new IntValue(1)))));
@@ -59,8 +60,8 @@ class WhileStmtTest {
 
         loop.execute(state);
 
-        assertSame(body, state.getExeStack().pop());
-        assertSame(loop, state.getExeStack().pop());
+        assertSame(body, state.getExeStack().pop());  // the body runs first
+        assertSame(loop, state.getExeStack().pop());  // then the loop again
     }
 
     @Test
@@ -81,17 +82,17 @@ class WhileStmtTest {
     }
 
     @Test
-    void theLoopRunsZeroTimes() throws MyException {
+    void theLoopRunsZeroTimes() throws Exception {
         assertEquals(new IntValue(0), runLoopFor(0).getOut().get(0));
     }
 
     @Test
-    void theLoopRunsOnce() throws MyException {
+    void theLoopRunsOnce() throws Exception {
         assertEquals(new IntValue(1), runLoopFor(1).getOut().get(0));
     }
 
     @Test
-    void theLoopRunsSeveralTimes() throws MyException {
+    void theLoopRunsSeveralTimes() throws Exception {
         assertEquals(new IntValue(5), runLoopFor(5).getOut().get(0));
     }
 }

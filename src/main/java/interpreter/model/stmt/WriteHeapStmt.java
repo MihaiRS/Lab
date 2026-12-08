@@ -3,6 +3,7 @@ package interpreter.model.stmt;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
+import java.util.Optional;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
@@ -18,7 +19,7 @@ public class WriteHeapStmt implements IStmt { // rule S12
     }
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IDictionary<String, IValue> symTable = state.getSymTable();
         if (!symTable.isDefined(varName)) {
             throw new StatementException("wH: " + varName + " is not declared");
@@ -38,7 +39,7 @@ public class WriteHeapStmt implements IStmt { // rule S12
         }
 
         state.getHeap().update(reference.getAddress(), value);
-        return state;
+        return Optional.empty();
     }
 
     @Override

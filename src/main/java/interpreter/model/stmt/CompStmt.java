@@ -2,6 +2,7 @@ package interpreter.model.stmt;
 
 import interpreter.exceptions.MyException;
 import interpreter.model.PrgState;
+import java.util.Optional;
 
 public class CompStmt implements IStmt {
     private final IStmt first;
@@ -13,10 +14,10 @@ public class CompStmt implements IStmt {
     }
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         state.getExeStack().push(second);
         state.getExeStack().push(first);
-        return state;
+        return Optional.empty();
     }
 
     @Override

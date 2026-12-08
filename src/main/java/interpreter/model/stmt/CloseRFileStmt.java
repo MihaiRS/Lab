@@ -3,6 +3,7 @@ package interpreter.model.stmt;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
+import java.util.Optional;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
@@ -18,7 +19,7 @@ public class CloseRFileStmt implements IStmt { // rule S10
     }
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IValue value = expression.eval(state.getSymTable(), state.getHeap());
         if (!(value instanceof StringValue fileName)) {
             throw new StatementException("closeRFile: " + expression + " is not a string");
@@ -35,7 +36,7 @@ public class CloseRFileStmt implements IStmt { // rule S10
                     + ": " + e.getMessage());
         }
         state.getFileTable().remove(fileName);
-        return state;
+        return Optional.empty();
     }
 
     @Override

@@ -3,6 +3,7 @@ package interpreter.model.stmt;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
+import java.util.Optional;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
@@ -19,7 +20,7 @@ public class IfStmt implements IStmt {
     }
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IValue value = condition.eval(state.getSymTable(), state.getHeap());
 
         if (!(value instanceof BoolValue)) {
@@ -32,7 +33,7 @@ public class IfStmt implements IStmt {
             state.getExeStack().push(elseStatement);
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override

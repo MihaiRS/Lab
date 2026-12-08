@@ -3,12 +3,13 @@ package interpreter.model.stmt;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
+import java.util.Optional;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
-public class NewStmt implements IStmt {
+public class NewStmt implements IStmt { // rule S11
     private final String varName;
     private final IExp expression;
 
@@ -18,7 +19,7 @@ public class NewStmt implements IStmt {
     }
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IDictionary<String, IValue> symTable = state.getSymTable();
         if (!symTable.isDefined(varName)) {
             throw new StatementException("new: " + varName + " is not declared");
@@ -29,12 +30,13 @@ public class NewStmt implements IStmt {
 
         IValue value = expression.eval(symTable, state.getHeap());
         if (!value.getType().equals(reference.getLocationType())) {
-            throw new StatementException("new: " + expression + " has type " + value.getType() + ", expected " + reference.getLocationType());
+            throw new StatementException("new: " + expression + " has type " + value.getType()
+                    + ", expected " + reference.getLocationType());
         }
 
         int address = state.getHeap().allocate(value);
         symTable.update(varName, new RefValue(address, reference.getLocationType()));
-        return state;
+        return Optional.empty();
     }
 
     @Override

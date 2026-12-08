@@ -2,6 +2,7 @@ package interpreter.model.stmt;
 
 import interpreter.exceptions.MyException;
 import interpreter.model.PrgState;
+import java.util.Optional;
 import interpreter.model.exp.IExp;
 
 public class PrintStmt implements IStmt {
@@ -12,9 +13,9 @@ public class PrintStmt implements IStmt {
     }
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         state.getOut().add(expression.eval(state.getSymTable(), state.getHeap()));
-        return state;
+        return Optional.empty();
     }
 
     @Override

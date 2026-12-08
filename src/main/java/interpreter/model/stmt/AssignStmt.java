@@ -3,6 +3,7 @@ package interpreter.model.stmt;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
+import java.util.Optional;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 
@@ -16,7 +17,7 @@ public class AssignStmt implements IStmt {
     }
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         if (!state.getSymTable().isDefined(name)) {
             throw new StatementException("Variable " + name + " is not declared");
         }
@@ -29,7 +30,7 @@ public class AssignStmt implements IStmt {
         }
 
         state.getSymTable().update(name, value);
-        return state;
+        return Optional.empty();
     }
 
     @Override

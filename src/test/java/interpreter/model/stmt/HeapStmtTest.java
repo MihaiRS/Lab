@@ -21,9 +21,10 @@ class HeapStmtTest {
     @BeforeEach
     void setUp() throws MyException {
         state = PrgState.of(new NopStmt());
-        new VarDeclStmt("v", new RefType(new IntType())).execute(state);     }
+        new VarDeclStmt("v", new RefType(new IntType())).execute(state); // Ref int v
+    }
 
-
+    // ---- new (S11)
     @Test
     void newAllocatesAtAddressOneAndUpdatesTheVariable() throws MyException {
         new NewStmt("v", new ValueExp(new IntValue(20))).execute(state);
@@ -38,7 +39,7 @@ class HeapStmtTest {
         new NewStmt("v", new ValueExp(new IntValue(30))).execute(state);
 
         assertEquals(new RefValue(2, new IntType()), state.getSymTable().lookup("v"));
-        assertEquals(new IntValue(20), state.getHeap().get(1));
+        assertEquals(new IntValue(20), state.getHeap().get(1)); // the old location is still there
     }
 
     @Test
@@ -62,6 +63,7 @@ class HeapStmtTest {
         assertThrows(StatementException.class, () -> new NewStmt("v", expression).execute(state));
     }
 
+    // ---- wH (S12)
     @Test
     void writeChangesTheHeapLocation() throws MyException {
         new NewStmt("v", new ValueExp(new IntValue(20))).execute(state);
@@ -87,6 +89,7 @@ class HeapStmtTest {
 
     @Test
     void writeToTheNullReferenceThrows() {
+        // v still has the default value (0, int): address 0 is not in the heap
         assertThrows(StatementException.class,
                 () -> new WriteHeapStmt("v", new ValueExp(new IntValue(1))).execute(state));
     }
