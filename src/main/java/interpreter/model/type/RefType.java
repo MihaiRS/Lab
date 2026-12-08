@@ -16,7 +16,7 @@ public class RefType implements IType {
 
     @Override
     public IValue defaultValue() {
-        return new RefValue(0, inner);
+        return new RefValue(0, inner); // address 0 is null
     }
 
     @Override
@@ -24,6 +24,7 @@ public class RefType implements IType {
         return "Ref(" + inner + ")";
     }
 
+    // Recursive: Ref(Ref(int)) equals Ref(Ref(int)) but not Ref(int).
     @Override
     public boolean equals(Object obj) {
         return obj instanceof RefType other && inner.equals(other.inner);
